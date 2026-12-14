@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل کانفیگ</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:28px;margin:8px 0}
+.sub{color:#94a3b8;line-height:1.9}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
+button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-family:inherit;margin:4px}
+button.alt{background:#334155}
+button.on{background:#16a34a}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-family:inherit}
+.cfg{direction:ltr;text-align:left;word-break:break-all;background:#0f172a;padding:10px;border-radius:10px;font-size:12px;color:#93c5fd}
+.meta{color:#94a3b8;font-size:13px;margin:6px 0}
+.badge{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:999px;padding:2px 10px;font-size:12px}
+a{color:#60a5fa}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>پنل کانفیگ</h1>
+<p class="sub">کانفیگ‌ها به‌صورت خودکار با GitHub Actions جمع‌آوری، از نظر اتصال TCP تست و روی GitHub Pages منتشر می‌شوند. لینک اشتراک را در برنامهٔ خود (v2rayNG، Streisand، Hiddify و مانند آن) وارد کنید.</p>
+<div class="card">
+<div id="stats">در حال بارگذاری…</div>
+<p>
+<button onclick="copyText(new URL('sub.txt',location.href).href,this)">کپی لینک اشتراک</button>
+<button class="alt" onclick="copyText(new URL('sub64.txt',location.href).href,this)">کپی لینک اشتراک Base64</button>
+<a href="sub.txt">مشاهدهٔ فایل اشتراک</a>
+</p>
+<input id="q" placeholder="جست‌وجو در نام یا سرور…" oninput="render()">
+<p id="filters"></p>
+</div>
+<div id="list"></div>
+<p class="sub">توجه: تست TCP از سرور گیت‌هاب انجام می‌شود؛ کارکرد نهایی به شبکهٔ شما بستگی دارد. کانفیگ‌های عمومی را برای کارهای حساس استفاده نکنید.</p>
+</div>
+<script>
+let data=null,proto='all';
+const protos=['all','vless','trojan','vmess','ss'];
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function copyText(t,btn){await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='کپی شد ✓';setTimeout(()=>btn.textContent=o,1500)}
+function render(){
+ if(!data)return;
+ const q=document.getElementById('q').value.toLowerCase();
+ document.getElementById('filters').innerHTML=protos.map(p=>'<button class="'+(p===proto?'on':'alt')+'" onclick="proto=\''+p+'\';render()">'+(p==='all'?'همه':p)+'</button>').join('');
+ const items=data.configs.filter(c=>(proto==='all'||c.protocol===proto)&&(!q||(c.name+' '+c.host).toLowerCase().includes(q)));
+ document.getElementById('list').innerHTML=items.slice(0,100).map((c,i)=>'<div class="card"><b>'+esc(c.name||c.protocol)+'</b> <span class="badge">'+esc(c.protocol)+' · '+c.latency_ms+'ms</span><div class="meta" dir="ltr">'+esc(c.host)+':'+c.port+'</div><div class="cfg">'+esc(c.uri)+'</div><p><button onclick="copyText(data.configs['+data.configs.indexOf(c)+'].uri,this)">کپی کانفیگ</button></p></div>').join('')||'<div class="card">کانفیگی پیدا نشد.</div>';
+}
+fetch('configs.json').then(r=>r.json()).then(d=>{data=d;document.getElementById('stats').innerHTML='تعداد کانفیگ تست‌شده: <b>'+d.count+'</b> · آخرین به‌روزرسانی: <span dir="ltr">'+esc(d.updated_at)+'</span>';render()}).catch(e=>{document.getElementById('stats').textContent='خطا در بارگذاری کانفیگ‌ها: '+e});
+</script>
+</body>
+</html>
