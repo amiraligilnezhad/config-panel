@@ -3,6 +3,7 @@ import base64
 import concurrent.futures
 import json
 import os
+import re
 import socket
 import time
 import urllib.parse
@@ -15,6 +16,7 @@ SOURCES = [
     "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Splitted-By-Protocol/trojan.txt",
 ]
 PROTOCOLS = ("vless://", "trojan://", "vmess://", "ss://")
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 MAX_CANDIDATES = 900
 MAX_RESULTS = 200
 
@@ -44,11 +46,15 @@ def parse(uri):
     try:
         if proto == "vmess":
             data = json.loads(b64decode(uri[8:].split("#")[0]))
+            if not UUID_RE.match(str(data.get("id", ""))):
+                return None
             host = str(data.get("add", ""))
             port = int(data.get("port", 0))
             name = str(data.get("ps", ""))
         else:
             parts = urllib.parse.urlparse(uri)
+            if proto == "vless" and not UUID_RE.match(urllib.parse.unquote(parts.username or "")):
+                return None
             host = parts.hostname or ""
             port = parts.port or 0
             name = urllib.parse.unquote(parts.fragment or "")
@@ -98,7 +104,7 @@ def test(item):
     try:
         with socket.create_connection((item["host"], item["port"]), timeout=3):
             item = dict(item)
-            item["latency_ms"] = int((time.time() - start) * 1000)
+            item["latency_ms"] = max(1, int((time.time() - start) * 1000))
             return item
     except Exception:
         return None
