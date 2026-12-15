@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 */6 * * *" # Runs at 17 minutes past the hour every 6 hours
 
 permissions:
   contents: read
@@ -28,10 +28,15 @@ jobs:
         run: python scripts/update.py
       - name: Add panel page
         run: cp index.html site/index.html
+      - name: Add Telegram mini app page
+        run: |
+          mkdir -p site/miniapp
+          cp miniapp/index.html site/miniapp/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
