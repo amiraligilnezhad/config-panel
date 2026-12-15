@@ -1,55 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پنل کانفیگ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل کانفیگ مجید</title>
 <style>
-body{font-family:Tahoma,Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
-.wrap{max-width:900px;margin:auto}
-h1{font-size:28px;margin:8px 0}
-.sub{color:#94a3b8;line-height:1.9}
-.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin:14px 0}
-button{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-family:inherit;margin:4px}
-button.alt{background:#334155}
-button.on{background:#16a34a}
-input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-family:inherit}
-.cfg{direction:ltr;text-align:left;word-break:break-all;background:#0f172a;padding:10px;border-radius:10px;font-size:12px;color:#93c5fd}
-.meta{color:#94a3b8;font-size:13px;margin:6px 0}
-.badge{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:999px;padding:2px 10px;font-size:12px}
-a{color:#60a5fa}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0b1020;color:#eef2ff}
+header{padding:22px 18px;background:linear-gradient(135deg,#172554,#0f766e)}
+h1{margin:0 0 8px;font-size:26px}.sub{opacity:.85;line-height:1.9}
+main{max-width:980px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.card{background:#151c33;border:1px solid #2b375c;border-radius:16px;padding:16px}
+.num{font-size:28px;font-weight:bold}.lbl{opacity:.75;margin-top:4px}
+section{background:#11182d;border:1px solid #2b375c;border-radius:18px;padding:16px;margin:14px 0}
+h2{margin:0 0 14px;font-size:19px}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #34436e;background:#0b1020;color:#fff;margin:5px 0 10px;font-family:inherit}
+textarea{min-height:96px;direction:ltr;text-align:left}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+button{border:0;border-radius:12px;padding:12px 16px;background:#2563eb;color:#fff;font-family:inherit;cursor:pointer;margin:4px}
+button.alt{background:#334155}button.ok{background:#059669}button.danger{background:#dc2626}
+.item{background:#0b1020;border:1px solid #2b375c;border-radius:14px;padding:13px;margin:10px 0}
+.name{font-weight:bold;word-break:break-word}.meta{opacity:.78;line-height:1.9;font-size:13px;word-break:break-all}
+.link{direction:ltr;text-align:left;font-size:12px;opacity:.75;word-break:break-all;line-height:1.7}
+.badge{display:inline-block;background:#1e3a8a;border-radius:999px;padding:3px 9px;margin-left:6px;font-size:12px}
+.note{line-height:2;opacity:.88}
+@media(max-width:560px){h1{font-size:22px}main{padding:10px}button{width:100%;margin:5px 0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>پنل کانفیگ</h1>
-<p class="sub">کانفیگ‌ها به‌صورت خودکار با GitHub Actions جمع‌آوری، از نظر اتصال TCP تست و روی GitHub Pages منتشر می‌شوند. لینک اشتراک را در برنامهٔ خود (v2rayNG، Streisand، Hiddify و مانند آن) وارد کنید.</p>
-<div class="card">
-<div id="stats">در حال بارگذاری…</div>
-<p>
-<button onclick="copyText(new URL('sub.txt',location.href).href,this)">کپی لینک اشتراک</button>
-<button class="alt" onclick="copyText(new URL('sub64.txt',location.href).href,this)">کپی لینک اشتراک Base64</button>
-<a href="sub.txt">مشاهدهٔ فایل اشتراک</a>
-</p>
-<input id="q" placeholder="جست‌وجو در نام یا سرور…" oninput="render()">
-<p id="filters"></p>
+<header>
+<h1>پنل کانفیگ مجید</h1>
+<div class="sub">بدون سرور و بدون دیتابیس؛ همه کانفیگ‌ها فقط داخل مرورگر خودت ذخیره می‌شوند.</div>
+</header>
+<main>
+<div class="grid">
+<div class="card"><div class="num" id="total">0</div><div class="lbl">کل کانفیگ‌ها</div></div>
+<div class="card"><div class="num" id="vlessCount">0</div><div class="lbl">VLESS</div></div>
+<div class="card"><div class="num" id="otherCount">0</div><div class="lbl">بقیه پروتکل‌ها</div></div>
+<div class="card"><div class="num">0</div><div class="lbl">سرور لازم</div></div>
 </div>
+
+<section>
+<h2>اشتراک آماده</h2>
+<div class="note">کانفیگ‌های عمومی هر ۶ ساعت با GitHub Actions تازه می‌شوند و سرور اختصاصی لازم ندارند.</div>
+<button onclick="copyText('https://amiraligilnezhad.github.io/config-panel/sub.txt')">کپی لینک اشتراک</button>
+<button onclick="copyText('https://amiraligilnezhad.github.io/config-panel/sub64.txt')" class="alt">کپی لینک Base64</button>
+</section>
+
+<section>
+<h2>ساخت کانفیگ VLESS</h2>
+<div class="row">
+<label>نام<input id="name" value="Majid-Config"></label>
+<label>هاست یا دامنه<input id="host" placeholder="example.com" dir="ltr"></label>
+<label>پورت<input id="port" type="number" value="443"></label>
+<label>مسیر WebSocket<input id="path" value="/vless" dir="ltr"></label>
+<label>SNI<input id="sni" placeholder="example.com" dir="ltr"></label>
+<label>UUID<input id="uuid" dir="ltr"></label>
+</div>
+<button onclick="newUuid()" class="alt">ساخت UUID جدید</button>
+<button onclick="buildVless()" class="ok">ساخت و اضافه کردن کانفیگ</button>
+<div class="note">نکته صادقانه: خود پنل سرور نمی‌خواهد، ولی برای وصل شدن واقعی، هاست کانفیگ باید یک مقصد واقعی و فعال باشد. پنل خالی به‌تنهایی ترافیک رد نمی‌کند.</div>
+</section>
+
+<section>
+<h2>اضافه کردن کانفیگ یا اشتراک</h2>
+<textarea id="importText" placeholder="vless://... یا متن اشتراک یا Base64"></textarea>
+<button onclick="importConfigs()">وارد کردن</button>
+<button onclick="exportSub(false)" class="alt">کپی اشتراک معمولی</button>
+<button onclick="exportSub(true)" class="alt">کپی اشتراک Base64</button>
+<button onclick="downloadSub()" class="alt">دانلود فایل اشتراک</button>
+</section>
+
+<section>
+<h2>کانفیگ‌های من</h2>
+<input id="search" placeholder="جست‌وجو..." oninput="render()">
 <div id="list"></div>
-<p class="sub">توجه: تست TCP از سرور گیت‌هاب انجام می‌شود؛ کارکرد نهایی به شبکهٔ شما بستگی دارد. کانفیگ‌های عمومی را برای کارهای حساس استفاده نکنید.</p>
-</div>
+<button onclick="clearAll()" class="danger">حذف همه</button>
+</section>
+</main>
 <script>
-let data=null,proto='all';
-const protos=['all','vless','trojan','vmess','ss'];
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function copyText(t,btn){await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='کپی شد ✓';setTimeout(()=>btn.textContent=o,1500)}
-function render(){
- if(!data)return;
- const q=document.getElementById('q').value.toLowerCase();
- document.getElementById('filters').innerHTML=protos.map(p=>'<button class="'+(p===proto?'on':'alt')+'" onclick="proto=\''+p+'\';render()">'+(p==='all'?'همه':p)+'</button>').join('');
- const items=data.configs.filter(c=>(proto==='all'||c.protocol===proto)&&(!q||(c.name+' '+c.host).toLowerCase().includes(q)));
- document.getElementById('list').innerHTML=items.slice(0,100).map((c,i)=>'<div class="card"><b>'+esc(c.name||c.protocol)+'</b> <span class="badge">'+esc(c.protocol)+' · '+c.latency_ms+'ms</span><div class="meta" dir="ltr">'+esc(c.host)+':'+c.port+'</div><div class="cfg">'+esc(c.uri)+'</div><p><button onclick="copyText(data.configs['+data.configs.indexOf(c)+'].uri,this)">کپی کانفیگ</button></p></div>').join('')||'<div class="card">کانفیگی پیدا نشد.</div>';
+const KEY='majid-config-panel-v1';
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function newUuid(){$('uuid').value=crypto.randomUUID()}
+function parseName(link){
+  try{
+    const u=new URL(link);
+    return decodeURIComponent(u.hash.slice(1))||u.hostname||'Config';
+  }catch(e){return 'Config'}
 }
-fetch('configs.json').then(r=>r.json()).then(d=>{data=d;document.getElementById('stats').innerHTML='تعداد کانفیگ تست‌شده: <b>'+d.count+'</b> · آخرین به‌روزرسانی: <span dir="ltr">'+esc(d.updated_at)+'</span>';render()}).catch(e=>{document.getElementById('stats').textContent='خطا در بارگذاری کانفیگ‌ها: '+e});
+function parseMeta(link){
+  try{
+    const u=new URL(link);
+    return {protocol:u.protocol.replace(':','').toUpperCase(),host:u.hostname,port:u.port||'-'};
+  }catch(e){return {protocol:'UNKNOWN',host:'-',port:'-'}}
+}
+function addLink(link){
+  link=link.trim();
+  if(!/^(vless|vmess|trojan|ss):\/\//i.test(link))return false;
+  if(items.some(x=>x.link===link))return false;
+  items.unshift({id:Date.now()+Math.random(),name:parseName(link),link});
+  return true;
+}
+function buildVless(){
+  const host=$('host').value.trim(),port=$('port').value.trim()||'443';
+  const path=$('path').value.trim()||'/vless',sni=$('sni').value.trim()||host;
+  const uuid=$('uuid').value.trim(),name=$('name').value.trim()||'Majid-Config';
+  if(!host||!uuid){alert('هاست و UUID لازم است');return}
+  const q=new URLSearchParams({encryption:'none',security:'tls',type:'ws',host:host,path:path,sni:sni,fp:'chrome',alpn:'http/1.1'});
+  const link='vless://'+uuid+'@'+host+':'+port+'?'+q.toString()+'#'+encodeURIComponent(name);
+  if(addLink(link)){save();alert('کانفیگ ساخته و اضافه شد')}else alert('این کانفیگ قبلاً هست');
+}
+function importConfigs(){
+  let text=$('importText').value.trim();
+  if(!text)return;
+  let lines=text.split(/\s+/).filter(Boolean);
+  if(lines.length===1&&!/:\/\//.test(lines[0])){
+    try{text=atob(lines[0]);lines=text.split(/\s+/).filter(Boolean)}catch(e){}
+  }
+  let added=0;
+  lines.forEach(x=>{if(addLink(x))added++});
+  save();
+  alert(added+' کانفیگ اضافه شد');
+}
+function allText(){return items.map(x=>x.link).join('\n')}
+async function copyText(t){await navigator.clipboard.writeText(t);alert('کپی شد')}
+function exportSub(b64){
+  if(!items.length){alert('کانفیگی نیست');return}
+  copyText(b64?btoa(allText()):allText());
+}
+function downloadSub(){
+  const blob=new Blob([allText()],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='majid-sub.txt';a.click();
+}
+function removeItem(id){items=items.filter(x=>x.id!==id);save()}
+function clearAll(){if(confirm('همه کانفیگ‌ها حذف شوند؟')){items=[];save()}}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+  $('total').textContent=items.length;
+  $('vlessCount').textContent=items.filter(x=>x.link.startsWith('vless://')).length;
+  $('otherCount').textContent=items.filter(x=>!x.link.startsWith('vless://')).length;
+  const q=$('search').value.toLowerCase();
+  const shown=items.filter(x=>(x.name+x.link).toLowerCase().includes(q));
+  $('list').innerHTML=shown.length?shown.map(x=>{
+    const m=parseMeta(x.link);
+    return '<div class="item"><div class="name"><span class="badge">'+esc(m.protocol)+'</span>'+esc(x.name)+'</div>'+
+    '<div class="meta">هاست: '+esc(m.host)+' | پورت: '+esc(m.port)+'</div>'+
+    '<div class="link">'+esc(x.link)+'</div>'+
+    '<button onclick="copyText(items.find(y=>y.id==='+x.id+').link)">کپی کانفیگ</button>'+
+    '<button class="danger" onclick="removeItem('+x.id+')">حذف</button></div>';
+  }).join(''):'<div class="note">هنوز کانفیگی اضافه نشده.</div>';
+}
+newUuid();render();
 </script>
 </body>
 </html>
