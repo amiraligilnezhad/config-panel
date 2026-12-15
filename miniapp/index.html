@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>مینی‌اپ مجید</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--tg-theme-bg-color, #0f172a);
+      color: var(--tg-theme-text-color, #ffffff);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    main {
+      width: min(100%, 440px);
+      text-align: center;
+      background: var(--tg-theme-secondary-bg-color, rgba(255, 255, 255, 0.08));
+      border-radius: 24px;
+      padding: 32px 22px;
+    }
+    h1 { font-size: 28px; line-height: 1.6; margin: 0 0 8px; }
+    p {
+      color: var(--tg-theme-hint-color, #cbd5e1);
+      line-height: 1.9;
+      margin: 0 0 24px;
+    }
+    #count { font-size: 72px; font-weight: 800; line-height: 1; margin: 18px 0 24px; }
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 16px 22px;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    #increment {
+      background: var(--tg-theme-button-color, #22c55e);
+      color: var(--tg-theme-button-text-color, #ffffff);
+    }
+    #reset {
+      margin-top: 12px;
+      background: transparent;
+      color: var(--tg-theme-link-color, #38bdf8);
+      border: 1px solid currentColor;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="greeting">سلام، به مینی‌اپ مجید خوش آمدید</h1>
+    <p>بک‌اند این مینی‌اپ روی Supabase است. دکمهٔ زیر را بزنید تا شمارنده افزایش پیدا کند.</p>
+    <div id="count">0</div>
+    <button id="increment" type="button">افزایش شمارنده</button>
+    <button id="reset" type="button">از اول</button>
+  </main>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById('greeting').textContent =
+          'سلام ' + user.first_name + '، به مینی‌اپ مجید خوش آمدید';
+      }
+    }
+
+    let count = 0;
+    const countEl = document.getElementById('count');
+
+    document.getElementById('increment').addEventListener('click', () => {
+      count += 1;
+      countEl.textContent = String(count);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      count = 0;
+      countEl.textContent = '0';
+    });
+  </script>
+</body>
+</html>
